@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<title>Western_Indian_Instrument_Tuner_Sheet_Music_Log</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Sargam Tuner" />
+<meta name="theme-color" content="#0a0d14" />
+
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230a0d14'/><g fill='none' stroke='%23a8d8a8' stroke-width='8' stroke-linecap='round'><line x1='70' y1='40' x2='70' y2='100'/><line x1='110' y1='40' x2='110' y2='100'/><path d='M70 100 Q90 120 90 135 L90 150'/><path d='M110 100 Q90 120 90 135'/></g></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0a0d14;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  * { box-sizing: border-box; }
+  button {
+    font-family: inherit;
+    -webkit-appearance: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  select, input { font-size: 16px; }
+  input[type=range] { accent-color: #a8d8a8; background: #0a0d14; margin: 2px 0; }
+  
+  .log-stream {
+    height: 110px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid #1f242e;
+    border-radius: 3px;
+    padding: 6px;
+  }
+  .phrase-entry {
+    border-left: 2px solid #a8d8a8;
+    background: rgba(255, 255, 255, 0.01);
+    padding: 4px 6px;
+    margin-bottom: 4px;
+    border-radius: 0 3px 3px 0;
+  }
+  .notation-grid {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: pre-wrap;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  /* Utility Styles to emulate React UI elements dynamically */
+  .container { width: 100%; max-width: 440px; padding: 4px; display: flex; flex-direction: column; gap: 4px; }
+  .tabs-bar { display: flex; gap: 4px; }
+  .tab-btn {
+    flex: 1; background: transparent; border: 1px solid #2a2f3a; color: #8a8478;
+    padding: 5px 6px; fontSize: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace; cursor: pointer; border-radius: 3px; transition: all 150ms ease;
+  }
+  .tab-btn.active { background: #14181f; border-color: #a8d8a8; color: #a8d8a8; }
+  
+  .panel { background: #14181f; border: 1px solid #2a2f3a; border-radius: 4px; padding: 4px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .panel-main { background: linear-gradient(180deg, #14181f 0%, #0c0f15 100%); border: 1px solid #2a2f3a; border-radius: 4px; padding: 5px 8px 4px; }
+  
+  .label-style { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #8a8478; margin-bottom: 3px; font-family: 'JetBrains Mono', monospace; }
+  .flex-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  
+  .display-board { text-align: center; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.15); border-radius: 3px; border: 1px solid #1c212b; padding: 3px; }
+  .chip-btn { background: transparent; border: 1px solid #2a2f3a; color: #8a8478; padding: 4px 8px; font-size: 10px; font-family: 'JetBrains Mono', monospace; cursor: pointer; border-radius: 2px; }
+  .chip-btn.active { background: rgba(168,216,168,0.12); border-color: #a8d8a8; color: #a8d8a8; }
+  
+  .btn-action { background: transparent; border: 1px solid #2a2f3a; color: #8a8478; padding: 8px 14px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; cursor: pointer; border-radius: 2px; transition: all 150ms ease; }
+  .btn-action.start { background: #a8d8a8; border-color: #a8d8a8; color: #0a0d14; }
+  .btn-action.stop { border-color: #d88080; color: #d88080; }
+  .btn-action.settings-active { border-color: #a8d8a8; color: #a8d8a8; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="tabs-bar">
+    <button id="tab-vocal" class="tab-btn active">Vocal Practice</button>
+    <button id="tab-instrument" class="tab-btn">Instrument Tuning</button>
+  </div>
+
+  <div id="vocal-config-panel" class="panel">
+    <div class="flex-row">
+      <div style="flex: 1 1 140px;">
+        <div class="label-style">Tonic Sa Anchor</div>
+        <select id="sa-select" style="width: 100%; background: #0a0d14; color: #e8e6e1; border: 1px solid #2a2f3a; border-radius: 2px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none;"></select>
+      </div>
+      <div style="flex: 1 1 160px;">
+        <div class="label-style">Tabla / Metronome Subdivision</div>
+        <select id="taal-select" style="width: 100%; background: #0a0d14; color: #e8e6e1; border: 1px solid #2a2f3a; border-radius: 2px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none;"></select>
+      </div>
+      <div id="bpm-wrapper" class="hidden" style="width: 65px;">
+        <div class="label-style">BPM</div>
+        <input type="number" id="bpm-input" min="40" max="240" value="120" style="width: 100%; background: #0a0d14; color: #e8e6e1; border: 1px solid #2a2f3a; border-radius: 2px; padding: 3px 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-main">
+    <div id="instrument-header" class="hidden" style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #8a8478; display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; padding-bottom: 2px; border-bottom: 1px solid #1a1f29;">
+      <span style="letter-spacing: 0.1em; text-transform: uppercase;">Indian Notes</span>
+      <span>Sa = <span id="instrument-sa-lbl" style="color: #a8d8a8;">C#</span></span>
+    </div>
+
+    <div class="display-board">
+      <div id="engine-offline-msg" style="font-size: 11px; color: #3a3f4d; font-style: italic;">system engine offline</div>
+      <div id="reading-content" class="hidden">
+        <div style="display: flex; align-items: baseline; gap: 1px; line-height: 0.9;">
+          <span id="note-letter" style="font-size: 30px; fontWeight: 300; color: #e8e6e1;">C</span>
+          <span id="note-accidental" style="font-size: 18px;"></span>
+          <span id="note-octave" style="font-size: 11px; color: #5a5448; margin-left: 3px;">3</span>
+          <span id="inline-swara-wrap" class="hidden" style="margin-left: 10px; padding-left: 8px; border-left: 1px solid #2a2f3a; display: inline-flex; align-items: baseline; gap: 3px;">
+            <span style="position: relative; display: inline-block;">
+              <span id="inline-dot-above" style="width: 3px; height: 3px; background: #ffd56b; border-radius: 50%; position: absolute; top: -3px; left: 50%; transform: translateX(-50%); display:none;"></span>
+              <span id="inline-swara-text" style="font-size: 22px; font-weight: 500;">Sa</span>
+              <span id="inline-dot-below" style="width: 3px; height: 3px; background: #8a8478; border-radius: 50%; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); display:none;"></span>
+            </span>
+          </span>
+        </div>
+        
+        <div id="vocal-swara-block" style="margin-top: 2px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.02); padding: 1px 8px; border-radius: 3px; border: 1px solid #1f242e; min-width: 60px;">
+          <div style="position: relative; display: inline-block;">
+            <div id="vocal-dot-above" style="width: 3px; height: 3px; background: #ffd56b; border-radius: 50%; position: absolute; top: -2px; left: 50%; transform: translateX(-50%); display:none;"></div>
+            <span id="vocal-swara-text" style="font-size: 15px; font-weight: 500;">Sa</span>
+            <div id="vocal-dot-below" style="width: 3px; height: 3px; background: #8a8478; border-radius: 50%; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%); display:none;"></div>
+          </div>
+        </div>
+        <div id="freq-text" style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #5a5448; margin-top: 1px;">0.00 Hz</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 3px; position: relative;">
+      <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #4a4f5d; margin-bottom: 1px;">
+        <span>−50¢</span><span id="lbl-minus-tol">−6¢</span><span style="color: #a8d8a8;">0</span><span id="lbl-plus-tol">+6¢</span><span>+50¢</span>
+      </div>
+      <div style="position: relative; height: 14px; background: #0a0d14; border-radius: 2px; border: 1px solid #1f242e; overflow: hidden;">
+        <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(168,216,168,0.2);"></div>
+        <div id="tuning-needle" style="position: absolute; left: 50%; top: 1px; bottom: 1px; width: 2px; transform: translateX(-50%); background: #e8e6e1; display: none; transition: left 60ms ease-out;"></div>
+      </div>
+      <div id="cents-status-text" style="text-align: center; margin-top: 1px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #2a2f3a; min-height: 11px;">—</div>
+      
+      <div id="volume-track-container" class="hidden" style="margin-top: 1px;">
+        <div style="height: 2px; background: #0a0d14; border-radius: 1px; overflow: hidden;">
+          <div id="volume-bar" style="height: 100%; width: 0%; background: #a8d8a8; transition: width 50ms ease-out;"></div>
+        </div>
+      </div>
+
+      <div id="piano-container"></div>
+    </div>
+
+    <div id="metronome-block" class="hidden" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #0a0d14; border: 1px solid #1f242e; border-radius: 3px; padding: 2px; margin-top: 3px;">
+      <div id="metro-flash-dot" style="width: 6px; height: 6px; border-radius: 50%; background-color: #2a2f3a;"></div>
+      <div id="metro-text" style="font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #8a8478;">Free Form Mode (Auto-Phrase)</div>
+    </div>
+
+    <div id="vocal-log-block" class="panel" style="background: #14181f; border: 1px solid #2a2f3a; border-radius: 3px; padding: 6px; display: flex; flex-direction: column; gap: 2px; margin-top: 8px;">
+      <div class="label-style" style="border-bottom: 1px solid #1f242e; padding-bottom: 2px; display: flex; justify-content: space-between; align-items: center;">
+        <span>Live Notation Log</span>
+        <button id="clear-log-btn" style="background: transparent; border: none; color: #d88080; font-size: 9px; cursor: pointer; font-family: inherit;">Clear Log</button>
+      </div>
+      <div id="log-stream-target" class="log-stream">
+        <div id="log-empty-msg" style="font-size: 11px; color: #424b5e; font-style: italic; text-align: center; margin-top: 34px;">Phrases or Taal subdivisions will render here automatically as you sing.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-drawer" class="hidden" style="background: #0c0f15; border: 1px solid #2a2f3a; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+    <div>
+      <div class="label-style" style="display: flex; justify-content: space-between;">
+        <span>Accuracy Window (Tolerance)</span>
+        <span id="tol-val-lbl" style="color: #a8d8a8;">±3¢</span>
+      </div>
+      <input type="range" id="slider-tolerance" min="1" max="15" step="1" value="3" style="width: 100%;" />
+      <div style="display: flex; justify-content: space-between; font-size: 8px; font-family: 'JetBrains Mono', monospace; color: #4a4f5d;">
+        <span>±1¢ (Strict)</span><span>±5¢ (Std)</span><span>±15¢ (Loose)</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="label-style" style="display: flex; justify-content: space-between;">
+        <span>Median Array Smoothing Window</span>
+        <span id="smooth-val-lbl" style="color: #a8d8a8;">3 Frames</span>
+      </div>
+      <input type="range" id="slider-smoothing" min="2" max="15" step="1" value="3" style="width: 100%;" />
+      <div style="display: flex; justify-content: space-between; font-size: 8px; font-family: 'JetBrains Mono', monospace; color: #4a4f5d;">
+        <span>Fast (2 Fr)</span><span>Balanced (5 Fr)</span><span>Stable (15 Fr)</span>
+      </div>
+    </div>
+
+    <div id="debounce-slider-wrapper">
+      <div class="label-style" style="display: flex; justify-content: space-between;">
+        <span>Notation Minimum Duration</span>
+        <span id="debounce-val-lbl" style="color: #a8d8a8;">100 ms</span>
+      </div>
+      <input type="range" id="slider-debounce" min="0" max="500" step="25" value="100" style="width: 100%;" />
+      <div style="display: flex; justify-content: space-between; font-size: 8px; font-family: 'JetBrains Mono', monospace; color: #4a4f5d;">
+        <span>Off (0)</span><span>Default (100)</span><span>Slow (500)</span>
+      </div>
+      <div id="candidate-debug-panel" class="hidden" style="margin-top: 6px; padding: 4px 8px; background: #0a0d14; border: 1px solid #1f242e; border-radius: 2px; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 10px;">
+        <span style="color: #5a5448;">Candidate:</span>
+        <span id="candidate-debug-str" style="color: #ffd56b;">- · held 0ms</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="label-style" style="display: flex; justify-content: space-between;">
+        <span>A4 Reference Pitch Calibration</span>
+        <span id="a4-val-lbl" style="color: #a8d8a8;">440 Hz</span>
+      </div>
+      <input type="range" id="slider-a4" min="415" max="466" step="1" value="440" style="width: 100%;" />
+      <div style="display: flex; gap: 5px; margin-top: 4px;">
+        <button class="chip-btn" onclick="setA4Value(432)">432Hz</button>
+        <button class="chip-btn active" onclick="setA4Value(440)">440Hz</button>
+        <button class="chip-btn" onclick="setA4Value(442)">442Hz</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="label-style">Accidentals Notation Format</div>
+      <div style="display: flex; gap: 6px;">
+        <button id="accidentals-sharps" class="chip-btn active">♯ Sharps</button>
+        <button id="accidentals-flats" class="chip-btn">♭ Flats</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: center; gap: 8px; margin-top: 2px;">
+    <button id="primary-action-btn" class="btn-action start">Start Vocal Practice</button>
+    <button id="toggle-settings-btn" class="btn-action">Advanced Sliders</button>
+  </div>
+
+  <div id="error-output-terminal" style="margin-top: 6px; text-align: center; color: #d88080; font-size: 11px; font-family: 'JetBrains Mono', monospace;"></div>
+</div>
+
+<script>
+// --- Global Data Library Structures ---
+const NOTE_SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const NOTE_FLATS  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const SWARA_LETTERS = ["Sa", "re", "Re", "ga", "Ga", "ma", "M'", "Pa", "dha", "Dha", "ni", "Ni"];
+const IS_KOMAL_ARRAY = [false, true, false, true, false, false, false, false, true, false, true, false];
+
+const TAAL_LIBRARY = {
+  none:           { name: "Free Form Capture",  pattern: [] },
+  dadra:          { name: "Dadra (6)",          pattern: [3, 3] },
+  roopak:         { name: "Roopak (7)",         pattern: [3, 2, 2] },
+  tevra:          { name: "Tevra (7)",          pattern: [3, 2, 2] },
+  keharva:        { name: "Keharva (8)",        pattern: [4, 4] },
+  jhaptaal:       { name: "Jhaptaal (10)",      pattern: [2, 3, 2, 3] },
+  ektaal:         { name: "Ektaal (12)",        pattern: [2, 2, 2, 2, 2, 2] },
+  chautaal:       { name: "Chautaal (12)",      pattern: [4, 4, 2, 2] },
+  jhumra:         { name: "Jhumra (14)",        pattern: [3, 4, 3, 4] },
+  deepchandi:     { name: "Deepchandi (14)",    pattern: [3, 4, 3, 4] },
+  adhachautaal:   { name: "Adha-Chautaal (14)", pattern: [2, 4, 4, 4] },
+  tilwada:        { name: "Tilwada (16)",       pattern: [4, 4, 4, 4] },
+  teentaal:       { name: "Teentaal (16)",      pattern: [4, 4, 4, 4] }
+};
+
+// --- App Core Persistent States ---
+let currentTab = "vocal"; // "vocal" or "instrument"
+let saKey = 1; // Default C# (Kali 1)
+let useFlats = false;
+let a4 = 440;
+let tolerance = 10; 
+let smoothingFrames = 7;
+let logDebounceMs = 100;
+let taalMode = "none";
+let bpm = 120;
+let showSettings = false;
+
+let running = false;
+let smoothCents = 0;
+let logEntries = [];
+let currentBeat = 0;
+
+// Audio context references
+let audioCtx = null;
+let analyser = null;
+let rafId = null;
+let stream = null;
+let buffer = null;
+let recentFreqs = [];
+let beatInterval = null;
+
+// Audio algorithmic references
+let currentSwara = "-";
+let freeFormPhrase = [];
+let lastNoteTime = Date.now();
+let lastValidFreeFormSwara = "";
+let currentCycleHTML = "";
+let totalBeatsAccumulated = 0;
+let internalBeatIndex = 0;
+let displayedMidi = null;
+let candidateSwara = null;
+let candidateStartTime = 0;
+
+// --- MPM Pitch Detection Core ---
+function autoCorrelate(buf, sampleRate) {
+  const SIZE = buf.length;
+  let rms = 0;
+  for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / SIZE);
+  if (rms < 0.0015) return -1;
+
+  const minLag = Math.max(2, Math.floor(sampleRate / 1200));
+  const maxLag = Math.min(SIZE - 2, Math.floor(sampleRate / 60));
+  if (maxLag <= minLag) return -1;
+
+  const nsdf = new Float32Array(maxLag + 1);
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let acf = 0;
+    let divisor = 0;
+    const limit = SIZE - lag;
+    for (let j = 0; j < limit; j++) {
+      const a = buf[j];
+      const b = buf[j + lag];
+      acf += a * b;
+      divisor += a * a + b * b;
+    }
+    nsdf[lag] = divisor > 0 ? (2 * acf) / divisor : 0;
+  }
+
+  const keyMaxima = [];
+  let lag = minLag;
+  while (lag <= maxLag && nsdf[lag] > 0) lag++;
+
+  while (lag <= maxLag) {
+    while (lag <= maxLag && nsdf[lag] <= 0) lag++;
+    if (lag > maxLag) break;
+
+    let maxLagInRegion = lag;
+    let maxValInRegion = nsdf[lag];
+    while (lag <= maxLag && nsdf[lag] > 0) {
+      if (nsdf[lag] > maxValInRegion) {
+        maxValInRegion = nsdf[lag];
+        maxLagInRegion = lag;
+      }
+      lag++;
+    }
+    keyMaxima.push({ lag: maxLagInRegion, val: maxValInRegion });
+  }
+
+  if (keyMaxima.length === 0) return -1;
+
+  const K_THRESHOLD = 0.9;
+  let globalMax = 0;
+  for (const km of keyMaxima) if (km.val > globalMax) globalMax = km.val;
+  if (globalMax < 0.4) return -1;
+
+  const threshold = K_THRESHOLD * globalMax;
+  let chosen = null;
+  for (const km of keyMaxima) {
+    if (km.val >= threshold) { chosen = km; break; }
+  }
+  if (!chosen) return -1;
+
+  let T0 = chosen.lag;
+  if (chosen.lag > minLag && chosen.lag < maxLag) {
+    const yMinus1 = nsdf[chosen.lag - 1];
+    const y0      = nsdf[chosen.lag];
+    const yPlus1  = nsdf[chosen.lag + 1];
+    const a = (yMinus1 + yPlus1 - 2 * y0) / 2;
+    const b = (yPlus1 - yMinus1) / 2;
+    if (a !== 0) T0 = chosen.lag - b / (2 * a);
+  }
+
+  if (T0 <= 0) return -1;
+  return sampleRate / T0;
+}
+
+// --- DOM Initializations & Event Listeners ---
+document.addEventListener("DOMContentLoaded", () => {
+  setupSelectors();
+  renderPiano();
+  updateUI();
+
+  // Tabs events
+  document.getElementById("tab-vocal").addEventListener("click", () => changeTab("vocal"));
+  document.getElementById("tab-instrument").addEventListener("click", () => changeTab("instrument"));
+
+  // Input Parameter Changes
+  document.getElementById("sa-select").addEventListener("change", (e) => {
+    saKey = parseInt(e.target.value, 10);
+    renderPiano();
+    updateUI();
+  });
+  document.getElementById("taal-select").addEventListener("change", (e) => {
+    taalMode = e.target.value;
+    if (taalMode !== "none") {
+      document.getElementById("bpm-wrapper").classList.remove("hidden");
+    } else {
+      document.getElementById("bpm-wrapper").classList.add("hidden");
+    }
+    if (running && currentTab === "vocal") startTaalEngine();
+    updateUI();
+  });
+  document.getElementById("bpm-input").addEventListener("input", (e) => {
+    bpm = parseInt(e.target.value, 10) || 120;
+    if (running && currentTab === "vocal") startTaalEngine();
+  });
+
+  // Action Buttons
+  document.getElementById("primary-action-btn").addEventListener("click", toggleEngine);
+  document.getElementById("toggle-settings-btn").addEventListener("click", toggleSettingsPanel);
+  document.getElementById("clear-log-btn").addEventListener("click", () => {
+    logEntries = [];
+    renderLog();
+  });
+
+  // Sliders events
+  document.getElementById("slider-tolerance").addEventListener("input", (e) => {
+    tolerance = parseInt(e.target.value, 10);
+    document.getElementById("tol-val-lbl").innerText = `±${tolerance}¢`;
+    document.getElementById("lbl-minus-tol").innerText = `−${Math.round(tolerance*2)}¢`;
+    document.getElementById("lbl-plus-tol").innerText = `+${Math.round(tolerance*2)}¢`;
+  });
+  document.getElementById("slider-smoothing").addEventListener("input", (e) => {
+    smoothingFrames = parseInt(e.target.value, 10);
+    document.getElementById("smooth-val-lbl").innerText = `${smoothingFrames} Frames`;
+  });
+  document.getElementById("slider-debounce").addEventListener("input", (e) => {
+    logDebounceMs = parseInt(e.target.value, 10);
+    document.getElementById("debounce-val-lbl").innerText = `${logDebounceMs} ms`;
+  });
+  document.getElementById("slider-a4").addEventListener("input", (e) => {
+    setA4Value(parseInt(e.target.value, 10));
+  });
+
+  document.getElementById("accidentals-sharps").addEventListener("click", () => setAccidentalFormat(false));
+  document.getElementById("accidentals-flats").addEventListener("click", () => setAccidentalFormat(true));
+});
+
+function setupSelectors() {
+  const saSelect = document.getElementById("sa-select");
+  NOTE_SHARPS.forEach((n, idx) => {
+    let lblSuffix = idx === 1 ? ' (Kali 1)' : idx === 3 ? ' (Kali 2)' : idx === 6 ? ' (Kali 3)' : idx === 8 ? ' (Kali 4)' : idx === 10 ? ' (Kali 5)' : '';
+    let opt = new Array(idx);
+    saSelect.options[saSelect.options.length] = new Option(`Sa = ${n}${lblSuffix}`, idx);
+  });
+  saSelect.value = saKey;
+
+  const taalSelect = document.getElementById("taal-select");
+  taalSelect.options[taalSelect.options.length] = new Option("Free Form Capture", "none");
+  
+  Object.entries(TAAL_LIBRARY)
+    .filter(([key]) => key !== "none")
+    .sort(([, a], [, b]) => {
+      const beatsA = a.pattern.reduce((s, n) => s + n, 0);
+      const beatsB = b.pattern.reduce((s, n) => s + n, 0);
+      if (beatsA !== beatsB) return beatsA - beatsB;
+      return a.name.localeCompare(b.name);
+    })
+    .forEach(([key, t]) => {
+      const beats = t.pattern.reduce((s, n) => s + n, 0);
+      taalSelect.options[taalSelect.options.length] = new Option(`${t.name.replace(/\s*\(\d+\)\s*$/, "")} (${beats} Beats)`, key);
+    });
+}
+
+function changeTab(mode) {
+  if (running) stopEngine();
+  currentTab = mode;
+  
+  // Set defaults based on mode
+  tolerance = currentTab === "instrument" ? 3 : 10;
+  smoothingFrames = currentTab === "instrument" ? 3 : 7;
+  
+  // Sync slider UI elements
+  document.getElementById("slider-tolerance").value = tolerance;
+  document.getElementById("tol-val-lbl").innerText = `±${tolerance}¢`;
+  document.getElementById("lbl-minus-tol").innerText = `−${Math.round(tolerance*2)}¢`;
+  document.getElementById("lbl-plus-tol").innerText = `+${Math.round(tolerance*2)}¢`;
+  
+  document.getElementById("slider-smoothing").value = smoothingFrames;
+  document.getElementById("smooth-val-lbl").innerText = `${smoothingFrames} Frames`;
+
+  const vBtn = document.getElementById("tab-vocal");
+  const iBtn = document.getElementById("tab-instrument");
+  if(currentTab === "vocal") {
+    vBtn.classList.add("active"); iBtn.classList.remove("active");
+    document.getElementById("vocal-config-panel").classList.remove("hidden");
+    document.getElementById("instrument-header").classList.add("hidden");
+    document.getElementById("inline-swara-wrap").classList.add("hidden");
+    document.getElementById("vocal-swara-block").classList.remove("hidden");
+    document.getElementById("metronome-block").classList.remove("hidden");
+    document.getElementById("vocal-log-block").classList.remove("hidden");
+    document.getElementById("debounce-slider-wrapper").classList.remove("hidden");
+  } else {
+    iBtn.classList.add("active"); vBtn.classList.remove("active");
+    document.getElementById("vocal-config-panel").classList.add("hidden");
+    document.getElementById("instrument-header").classList.remove("hidden");
+    document.getElementById("inline-swara-wrap").classList.remove("hidden");
+    document.getElementById("vocal-swara-block").classList.add("hidden");
+    document.getElementById("metronome-block").classList.add("hidden");
+    document.getElementById("vocal-log-block").classList.add("hidden");
+    document.getElementById("debounce-slider-wrapper").classList.add("hidden");
+  }
+  
+  renderPiano();
+  updateUI();
+}
+
+function setA4Value(val) {
+  a4 = val;
+  document.getElementById("slider-a4").value = a4;
+  document.getElementById("a4-val-lbl").innerText = `${a4} Hz`;
+  const chips = document.querySelectorAll("#settings-drawer .chip-btn");
+  chips.forEach((c) => {
+    if(c.innerText === `${val}Hz`) c.classList.add("active");
+    else c.classList.remove("active");
+  });
+}
+
+function setAccidentalFormat(boolFlats) {
+  useFlats = boolFlats;
+  if(useFlats) {
+    document.getElementById("accidentals-flats").classList.add("active");
+    document.getElementById("accidentals-sharps").classList.remove("active");
+  } else {
+    document.getElementById("accidentals-sharps").classList.add("active");
+    document.getElementById("accidentals-flats").classList.remove("active");
+  }
+}
+
+function toggleSettingsPanel() {
+  showSettings = !showSettings;
+  const btn = document.getElementById("toggle-settings-btn");
+  const drawer = document.getElementById("settings-drawer");
+  if(showSettings) {
+    btn.classList.add("settings-active"); btn.innerText = "Hide Sliders";
+    drawer.classList.remove("hidden");
+  } else {
+    btn.classList.remove("settings-active"); btn.innerText = "Advanced Sliders";
+    drawer.classList.add("hidden");
+  }
+}
+
+function updateUI() {
+  const btn = document.getElementById("primary-action-btn");
+  document.getElementById("instrument-sa-lbl").innerText = NOTE_SHARPS[saKey];
+  
+  if (!running) {
+    btn.className = "btn-action start";
+    btn.innerText = currentTab === "instrument" ? "Start Tuner" : "Start Vocal Practice";
+    document.getElementById("engine-offline-msg").classList.remove("hidden");
+    document.getElementById("reading-content").classList.add("hidden");
+    document.getElementById("tuning-needle").style.display = "none";
+    document.getElementById("volume-track-container").classList.add("hidden");
+    document.getElementById("cents-status-text").innerText = "—";
+    document.getElementById("cents-status-text").style.color = "#2a2f3a";
+    document.getElementById("candidate-debug-panel").classList.add("hidden");
+  } else {
+    btn.className = "btn-action stop";
+    btn.innerText = currentTab === "instrument" ? "Stop Tuner" : "Stop Vocal Practice";
+    document.getElementById("engine-offline-msg").classList.add("hidden");
+    document.getElementById("reading-content").classList.remove("hidden");
+    document.getElementById("volume-track-container").classList.remove("hidden");
+    if(currentTab === "vocal") document.getElementById("candidate-debug-panel").classList.remove("hidden");
+  }
+  
+  // Reset Metronome Sub-Panel
+  const isInst = (currentTab === "instrument");
+  if (isInst) {
+    document.getElementById("metronome-block").classList.add("hidden");
+  } else {
+    document.getElementById("metronome-block").classList.remove("hidden");
+    const totalBeats = TAAL_LIBRARY[taalMode].pattern.reduce((a, b) => a + b, 0);
+    if(taalMode === "none") {
+      document.getElementById("metro-text").innerText = "Free Form Mode (Auto-Phrase)";
+      document.getElementById("metro-flash-dot").style.backgroundColor = "#2a2f3a";
+    } else {
+      document.getElementById("metro-text").innerText = `Cycle Beat Position: ${currentBeat} / ${totalBeats}`;
+    }
+  }
+}
+
+// --- Dynamic Audio Engine Systems Execution Handlers ---
+async function toggleEngine() {
+  if(running) { stopEngine(); return; }
+  
+  try {
+    document.getElementById("error-output-terminal").innerText = "";
+    const constraints = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000, channelCount: 1 } };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (e) {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+    
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioCtx();
+    if(audioCtx.state === "suspended") await audioCtx.resume();
+    
+    const source = audioCtx.createMediaStreamSource(stream);
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.value = 25; // Boost quiet mic inputs
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    
+    source.connect(gainNode);
+    gainNode.connect(analyser);
+    buffer = new Float32Array(analyser.fftSize);
+    
+    running = true;
+    currentSwara = "-";
+    freeFormPhrase = [];
+    lastNoteTime = Date.now();
+    currentCycleHTML = "";
+    totalBeatsAccumulated = 0;
+    internalBeatIndex = 0;
+    displayedMidi = null;
+    candidateSwara = null;
+    candidateStartTime = 0;
+    
+    updateUI();
+    renderPiano();
+    rafId = requestAnimationFrame(tick);
+    if(currentTab === "vocal" && taalMode !== "none") startTaalEngine();
+  } catch (e) {
+    document.getElementById("error-output-terminal").innerText = (e && e.message) || "Could not access microphone.";
+    running = false;
+    updateUI();
+  }
+}
+
+function stopEngine() {
+  running = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  if (beatInterval) clearInterval(beatInterval);
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  if (audioCtx) { try { audioCtx.close(); } catch(e){} }
+  
+  if (currentTab === "vocal") {
+    if (taalMode === "none") commitFreeFormPhrase();
+    else commitPartialTaalCycle();
+  }
+  
+  stream = null; audioCtx = null; analyser = null;
+  recentFreqs = [];
+  currentBeat = 0;
+  updateUI();
+  renderPiano();
+}
+
+function startTaalEngine() {
+  if (beatInterval) clearInterval(beatInterval);
+  const config = TAAL_LIBRARY[taalMode];
+  const totalBeats = config.pattern.reduce((a, b) => a + b, 0);
+  const intervalMs = (60 / bpm) * 1000;
+
+  beatInterval = setInterval(() => {
+    totalBeatsAccumulated++;
+    internalBeatIndex++;
+    currentBeat = totalBeatsAccumulated;
+    
+    const flashDot = document.getElementById("metro-flash-dot");
+    const metroText = document.getElementById("metro-text");
+    metroText.innerText = `Cycle Beat Position: ${currentBeat} / ${totalBeats}`;
+    
+    flashDot.style.color = currentBeat === 1 ? "#ff4444" : "#a8d8a8";
+    flashDot.style.backgroundColor = currentBeat === 1 ? "#ff4444" : "#a8d8a8";
+    flashDot.style.boxShadow = "0 0 5px currentColor";
+    setTimeout(() => { flashDot.style.boxShadow = "none"; }, 80);
+
+    currentCycleHTML += `${currentSwara} `;
+    let runningSum = 0;
+    let isVibhagBoundary = false;
+    for (let i = 0; i < config.pattern.length; i++) {
+      runningSum += config.pattern[i];
+      if (internalBeatIndex === runningSum) { isVibhagBoundary = true; break; }
+    }
+
+    if (isVibhagBoundary) {
+      if (totalBeatsAccumulated === totalBeats) {
+        currentCycleHTML += `||`;
+        addLogEntry(currentCycleHTML, config.name);
+        currentCycleHTML = "";
+        totalBeatsAccumulated = 0;
+      } else {
+        currentCycleHTML += `| `;
+      }
+      internalBeatIndex = 0;
+    }
+    currentSwara = "-";
+  }, intervalMs);
+}
+
+function addLogEntry(notation, engineMode) {
+  const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  logEntries.unshift({ id: Date.now() + Math.random(), stamp, notation, engineMode });
+  renderLog();
+}
+
+function renderLog() {
+  const streamTarget = document.getElementById("log-stream-target");
+  if(logEntries.length === 0) {
+    streamTarget.innerHTML = `<div id="log-empty-msg" style="font-size: 11px; color: #424b5e; font-style: italic; text-align: center; margin-top: 34px;">Phrases or Taal subdivisions will render here automatically as you sing.</div>`;
+    return;
+  }
+  
+  let html = "";
+  logEntries.forEach(item => {
+    html += `
+      <div class="phrase-entry">
+        <div style="font-size: 8px; color: #5a5448; font-family: 'JetBrains Mono', monospace">${item.engineMode} @ ${item.stamp}</div>
+        <div class="notation-grid">${item.notation}</div>
+      </div>
+    `;
+  });
+  streamTarget.innerHTML = html;
+}
+
+function commitFreeFormPhrase() {
+  if (freeFormPhrase.length === 0) return;
+  addLogEntry(freeFormPhrase.join(" → "), "Phrase");
+  freeFormPhrase = [];
+  lastValidFreeFormSwara = "";
+}
+
+function commitPartialTaalCycle() {
+  if (currentCycleHTML.trim() !== "") {
+    currentCycleHTML += `... ||`;
+    addLogEntry(currentCycleHTML, `${TAAL_LIBRARY[taalMode].name} (End)`);
+    currentCycleHTML = "";
+  }
+}
+
+function tick() {
+  if (!analyser || !audioCtx || !running) return;
+  analyser.getFloatTimeDomainData(buffer);
+
+  let peak = 0;
+  for (let i = 0; i < buffer.length; i++) {
+    const v = Math.abs(buffer[i]);
+    if (v > peak) peak = v;
+  }
+  document.getElementById("volume-bar").style.width = `${Math.min(100, peak * 60.0)}%`;
+  document.getElementById("volume-bar").style.backgroundColor = peak < 0.0015 ? "#4a3030" : "#a8d8a8";
+
+  const freq = autoCorrelate(buffer, audioCtx.sampleRate);
+  if (freq > 65 && freq < 1500) {
+    if (recentFreqs.length >= 2) {
+      const sortedPrev = [...recentFreqs].sort((a, b) => a - b);
+      const prevMedian = sortedPrev[Math.floor(sortedPrev.length / 2)];
+      const ratio = freq / prevMedian;
+      const threshold = (currentTab === "instrument") ? 1.0176 : 1.04;
+      const invThreshold = (currentTab === "instrument") ? 0.9827 : 0.96;
+      if (ratio > threshold || ratio < invThreshold) recentFreqs.length = 0;
+    }
+    
+    recentFreqs.push(freq);
+    if (recentFreqs.length > smoothingFrames) recentFreqs.shift();
+    
+    const sorted = [...recentFreqs].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+
+    const midiFloat = 69 + 12 * Math.log2(median / a4);
+    if (isFinite(midiFloat)) {
+      const HYSTERESIS = (currentTab === "instrument") ? 0.55 : 0.7;
+      let chosenMidi;
+      if (displayedMidi === null) {
+        chosenMidi = Math.round(midiFloat);
+      } else {
+        if (Math.abs(midiFloat - displayedMidi) < HYSTERESIS) chosenMidi = displayedMidi;
+        else chosenMidi = Math.round(midiFloat);
+      }
+      displayedMidi = chosenMidi;
+
+      const centsFromChosen = Math.round((midiFloat - chosenMidi) * 100);
+      const names = useFlats ? NOTE_FLATS : NOTE_SHARPS;
+      const noteNormalizedIndex = ((chosenMidi % 12) + 12) % 12;
+      
+      const reading = {
+        note: names[noteNormalizedIndex],
+        octave: Math.floor(chosenMidi / 12) - 1,
+        cents: centsFromChosen,
+        midi: chosenMidi,
+        freq: median,
+        noteIndex: noteNormalizedIndex
+      };
+
+      smoothCents = smoothCents + (reading.cents - smoothCents) * 0.25;
+      renderPitchFrame(reading, smoothCents);
+    }
+  }
+  
+  if (currentTab === "vocal" && taalMode === "none" && freeFormPhrase.length > 0 && (Date.now() - lastNoteTime > 1500)) {
+    commitFreeFormPhrase();
+  }
+
+  rafId = requestAnimationFrame(tick);
+}
+
+function renderPitchFrame(reading, cents) {
+  const inTune = Math.abs(reading.cents) <= tolerance;
+  const close = Math.abs(reading.cents) <= (tolerance * 2.5);
+  const toneColor = inTune ? "#a8d8a8" : (close ? "#e8d8a8" : "#e8e6e1");
+  
+  // Set Letter & Accidentals UI
+  const cleanLetter = reading.note.replace(/[#b]/, "");
+  document.getElementById("note-letter").innerText = cleanLetter;
+  document.getElementById("note-letter").style.color = toneColor;
+  document.getElementById("note-letter").style.textShadow = inTune ? "0 0 10px rgba(168,216,168,0.15)" : "none";
+  
+  const accidentalSpan = document.getElementById("note-accidental");
+  accidentalSpan.style.color = toneColor;
+  if(reading.note.includes("#")) accidentalSpan.innerText = "♯";
+  else if(reading.note.includes("b")) accidentalSpan.innerText = "♭";
+  else accidentalSpan.innerText = "";
+  
+  document.getElementById("note-octave").innerText = reading.octave;
+  document.getElementById("freq-text").innerText = `${reading.freq.toFixed(2)} Hz`;
+
+  // Compute Indian Swaras relative parameters
+  const sargamIdx = ((reading.noteIndex - saKey) % 12 + 12) % 12;
+  const swaraSymbolText = SWARA_LETTERS[sargamIdx] || "--";
+  const isKomalSwara = IS_KOMAL_ARRAY[sargamIdx];
+  const isTeevraSwara = (sargamIdx === 6);
+
+  const anchorMidi = 60 + saKey;
+  const saptakQuotient = Math.floor((reading.midi - anchorMidi) / 12);
+  const dotAbove = saptakQuotient > 0;
+  const dotBelow = saptakQuotient < 0;
+
+  const swaraColor = inTune ? "#a8d8a8" : (isTeevraSwara ? "#ffd56b" : "#e8e6e1");
+  const swaraUnderline = isKomalSwara ? "underline" : "none";
+
+  if (currentTab === "instrument") {
+    document.getElementById("inline-swara-text").innerText = swaraSymbolText;
+    document.getElementById("inline-swara-text").style.color = swaraColor;
+    document.getElementById("inline-swara-text").style.textDecoration = swaraUnderline;
+    document.getElementById("inline-dot-above").style.display = dotAbove ? "block" : "none";
+    document.getElementById("inline-dot-below").style.display = dotBelow ? "block" : "none";
+  } else {
+    document.getElementById("vocal-swara-text").innerText = swaraSymbolText;
+    document.getElementById("vocal-swara-text").style.color = swaraColor;
+    document.getElementById("vocal-swara-text").style.textDecoration = swaraUnderline;
+    document.getElementById("vocal-dot-above").style.display = dotAbove ? "block" : "none";
+    document.getElementById("vocal-dot-below").style.display = dotBelow ? "block" : "none";
+
+    // Dynamic Debounce Execution Paths
+    const now = Date.now();
+    if(swaraSymbolText !== candidateSwara) {
+      candidateSwara = swaraSymbolText;
+      candidateStartTime = now;
+    }
+    const heldFor = now - candidateStartTime;
+    const debugStr = `${candidateSwara} · held ${heldFor}ms${heldFor >= logDebounceMs ? " ✓" : ""}`;
+    document.getElementById("candidate-debug-str").innerText = debugStr;
+    document.getElementById("candidate-debug-str").style.color = heldFor >= logDebounceMs ? "#a8d8a8" : "#ffd56b";
+
+    if (heldFor >= logDebounceMs) {
+      currentSwara = swaraSymbolText;
+      if (taalMode === "none" && swaraSymbolText !== lastValidFreeFormSwara) {
+        freeFormPhrase.push(swaraSymbolText);
+        lastValidFreeFormSwara = swaraSymbolText;
+      }
+    }
+    if (taalMode === "none") lastNoteTime = now;
+  }
+
+  // Update Cent Needle Positions
+  const needleAngle = Math.max(-50, Math.min(50, cents));
+  const needle = document.getElementById("tuning-needle");
+  needle.style.display = "block";
+  needle.style.left = `${50 + needleAngle}%`;
+  needle.style.background = inTune ? "#a8d8a8" : (close ? "#e8d8a8" : "#d88080");
+  needle.style.boxShadow = inTune ? "0 0 6px #a8d8a8" : "none";
+
+  const statusTxt = document.getElementById("cents-status-text");
+  statusTxt.innerText = `${reading.cents > 0 ? "+" : ""}${reading.cents}¢ ${inTune ? "• In Tune" : (reading.cents > 0 ? "• Sharp" : "• Flat")}`;
+  statusTxt.style.color = inTune ? "#a8d8a8" : (close ? "#e8d8a8" : "#d88080");
+
+  // Highlight Keyboard Note dynamically without re-rendering SVG
+  highlightPianoKey(reading.midi);
+}
+
+// --- Dynamic Scalable Performance SVG Piano Engine ---
+function renderPiano() {
+  const BASE_MIDI = 36;
+  const VBW = 280;   
+  const VBH = 38;    
+  const WHITE_COUNT = 21; 
+  const WHITE_W = VBW / WHITE_COUNT;
+  const BLACK_W = WHITE_W * 0.62;
+  const BLACK_H = VBH * 0.62;
+
+  const WHITE_OFFSETS = [
+    0, 2, 4, 5, 7, 9, 11,        
+    12, 14, 16, 17, 19, 21, 23,  
+    24, 26, 28, 29, 31, 33, 35,  
+  ];
+  const BLACK_KEYS = [
+    { offset: 1,  leftWhite: 0 }, { offset: 3,  leftWhite: 1 },  
+    { offset: 6,  leftWhite: 3 }, { offset: 8,  leftWhite: 4 }, { offset: 10, leftWhite: 5 },  
+    { offset: 13, leftWhite: 7 }, { offset: 15, leftWhite: 8 }, 
+    { offset: 18, leftWhite: 10 }, { offset: 20, leftWhite: 11 }, { offset: 22, leftWhite: 12 },  
+    { offset: 25, leftWhite: 14 }, { offset: 27, leftWhite: 15 }, 
+    { offset: 30, leftWhite: 17 }, { offset: 32, leftWhite: 18 }, { offset: 34, leftWhite: 19 }
+  ];
+
+  const baseWhiteFill = running ? "#e8e6e1" : "#7a7872";
+  const baseBlackFill = running ? "#1a1f29" : "#0e1218";
+
+  // Build White Keys elements
+  let svgContent = "";
+  WHITE_OFFSETS.forEach((off, i) => {
+    svgContent += `<rect id="pkey-${BASE_MIDI + off}" data-basefill="${baseWhiteFill}" x="${i * WHITE_W}" y="0" width="${WHITE_W - 0.5}" height="${VBH}" fill="${baseWhiteFill}" stroke="#0a0d14" stroke-width="0.5" rx="0.5" />`;
+  });
+
+  // Build Black Keys elements
+  BLACK_KEYS.forEach((bk) => {
+    const x = ((bk.leftWhite + 1) * WHITE_W) - BLACK_W / 2;
+    svgContent += `<rect id="pkey-${BASE_MIDI + bk.offset}" data-basefill="${baseBlackFill}" x="${x}" y="0" width="${BLACK_W}" height="${BLACK_H}" fill="${baseBlackFill}" stroke="#0a0d14" stroke-width="0.5" rx="0.5" />`;
+  });
+
+  // Render Tonic Sa reference dots (vocal practice only)
+  if (currentTab === "vocal") {
+    for (let o = 0; o < 36; o++) {
+      const midi = BASE_MIDI + o;
+      if (((midi % 12) + 12) % 12 === saKey) {
+        let cx;
+        const wIdx = WHITE_OFFSETS.indexOf(o);
+        const bIdx = BLACK_KEYS.findIndex(b => b.offset === o);
+        if (wIdx >= 0) {
+          cx = wIdx * WHITE_W + (WHITE_W - 0.5) / 2;
+        } else if (bIdx >= 0) {
+          cx = (BLACK_KEYS[bIdx].leftWhite + 1) * WHITE_W;
+        }
+        if(cx !== undefined) {
+          svgContent += `<circle cx="${cx}" cy="3" r="1.6" fill="#ffd56b" pointer-events="none" />`;
+        }
+      }
+    }
+  }
+
+  // Base Octave Text Signatures
+  svgContent += `<text x="${WHITE_W / 2}" y="${VBH - 1.5}" font-size="5" fill="#5a5448" text-anchor="middle" font-family="'JetBrains Mono', monospace">C2</text>`;
+  svgContent += `<text x="${WHITE_W * 7 + WHITE_W / 2}" y="${VBH - 1.5}" font-size="5" fill="#5a5448" text-anchor="middle" font-family="'JetBrains Mono', monospace">C3</text>`;
+  svgContent += `<text x="${WHITE_W * 14 + WHITE_W / 2}" y="${VBH - 1.5}" font-size="5" fill="#5a5448" text-anchor="middle" font-family="'JetBrains Mono', monospace">C4</text>`;
+
+  document.getElementById("piano-container").innerHTML = `
+    <svg viewBox="0 0 ${VBW} ${VBH}" preserveAspectRatio="none" style="width: 100%; height: 38px; display: block; margin-top: 4px;">
+      ${svgContent}
+    </svg>
+  `;
+}
+
+function highlightPianoKey(midiId) {
+  // Select all piano rectangles inside container and reset to their native colors
+  const keys = document.querySelectorAll("#piano-container rect");
+  keys.forEach(k => {
+    k.setAttribute("fill", k.getAttribute("data-basefill"));
+  });
+  
+  // Light up only the key matching the actively registered midi pitch value 
+  const activeKey = document.getElementById(`pkey-${midiId}`);
+  if(activeKey) {
+    activeKey.setAttribute("fill", "#a8d8a8");
+  }
+}
+</script>
+</body>
+</html>
